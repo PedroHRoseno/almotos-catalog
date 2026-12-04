@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Syne } from "next/font/google";
+import localFont from "next/font/local";
 import { AssistantWidget } from "@/components/assistant/assistant-widget";
 import { CampaignBanner } from "@/components/campaign-banner";
 import { getActiveCampaign } from "@/lib/catalog";
@@ -7,16 +7,21 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { THEME_BOOTSTRAP } from "@/lib/theme";
 import "./globals.css";
 
-const dmSans = DM_Sans({
+// Fontes versionadas no repositório (subset latin, variáveis). O next/font/google
+// baixa do Google no build e quebrava no CI quando o Google devolvia URL sem extensão.
+const dmSans = localFont({
+  src: "./fonts/dm-sans-latin.woff2",
   variable: "--font-dm-sans",
-  subsets: ["latin"],
+  weight: "100 1000",
+  style: "normal",
   display: "swap",
 });
 
-const syne = Syne({
+const syne = localFont({
+  src: "./fonts/syne-latin.woff2",
   variable: "--font-syne",
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
+  weight: "400 800",
+  style: "normal",
   display: "swap",
 });
 
