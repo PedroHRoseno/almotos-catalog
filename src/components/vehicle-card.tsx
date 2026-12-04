@@ -48,8 +48,15 @@ export function VehicleCard({ vehicle, priority = false }: VehicleCardProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [loadedSlides, setLoadedSlides] = useState<Record<number, boolean>>({});
 
-  const markLoaded = useCallback((idx: number) => {
+  const [fits, setFits] = useState<Record<number, "cover" | "contain">>({});
+
+  const markLoaded = useCallback((idx: number, img: HTMLImageElement) => {
     setLoadedSlides((prev) => (prev[idx] ? prev : { ...prev, [idx]: true }));
+    // Foto perto de 4:3 preenche o quadro; foto em pé (celular) ou muito larga
+    // aparece inteira sobre um fundo desfocado dela mesma, sem cortar a moto.
+    const ratio = img.naturalWidth / Math.max(1, img.naturalHeight);
+    const fit = ratio >= 1.15 && ratio <= 1.7 ? "cover" : "contain";
+    setFits((prev) => (prev[idx] === fit ? prev : { ...prev, [idx]: fit }));
   }, []);
 
   const onSelect = useCallback(() => {
@@ -69,129 +76,153 @@ export function VehicleCard({ vehicle, priority = false }: VehicleCardProps) {
   return (
     <Card
       className={cn(
-        "group relative isolate aspect-[4/5] border-line-soft/80 bg-canvas-soft",
+        "group flex h-full flex-col border-line-soft/80 bg-surface",
         "transition-[transform,border-color,box-shadow] duration-500 ease-out-expo",
         "hover:-translate-y-1 hover:border-line hover:shadow-[0_30px_60px_-30px_rgba(0,0,0,0.9)]",
         blackPromo && "bn-promo-ring",
         promotion && !blackPromo && "ring-2 ring-accent"
       )}
     >
-      <div ref={emblaRef} className="absolute inset-0 overflow-hidden">
-        <div className="flex h-full">
-          {images.map((src, idx) => (
-            <div
-              className="relative h-full min-w-0 flex-[0_0_100%]"
-              key={`${src}-${idx}`}
-            >
-              {!loadedSlides[idx] && (
-                <div className="absolute inset-0 z-10 animate-pulse bg-surface" />
-              )}
-              <CatalogImage
-                src={src}
-                alt={`${vehicle.brand} ${vehicle.model} — foto ${idx + 1}`}
-                fill
-                className={cn(
-                  "object-cover transition-transform duration-700 ease-out-expo",
-                  "md:group-hover:scale-[1.06]"
-                )}
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                priority={priority && idx === 0}
-                onLoad={() => markLoaded(idx)}
-              />
-            </div>
-          ))}
+      {/* Foto: nada fica por cima da moto além dos selos no canto. */}
+      <div className="relative aspect-[4/3] shrink-0 overflow-hidden bg-canvas-soft">
+        <div ref={emblaRef} className="absolute inset-0 overflow-hidden">
+          <div className="flex h-full">
+            {images.map((src, idx) => {
+              const fit = fits[idx] ?? "contain";
+              return (
+                <div
+                  className="relative h-full min-w-0 flex-[0_0_100%] overflow-hidden"
+                  key={`${src}-${idx}`}
+                >
+                  {!loadedSlides[idx] && (
+                    <div className="absolute inset-0 z-10 animate-pulse bg-surface-hover" />
+                  )}
+                  {fit === "contain" && (
+                    <CatalogImage
+                      src={src}
+                      alt=""
+                      aria-hidden
+                      fill
+                      className="scale-125 object-cover opacity-60 blur-2xl"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    />
+                  )}
+                  <CatalogImage
+                    src={src}
+                    alt={`${vehicle.brand} ${vehicle.model} — foto ${idx + 1}`}
+                    fill
+                    className={cn(
+                      "transition-transform duration-700 ease-out-expo md:group-hover:scale-[1.04]",
+                      fit === "cover" ? "object-cover" : "object-contain"
+                    )}
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    priority={priority && idx === 0}
+                    onLoad={(e: React.SyntheticEvent<HTMLImageElement>) => markLoaded(idx, e.currentTarget)}
+                  />
+                </div>
+              );
+            })}
+          </div>
         </div>
+
+        {hasMultiple && (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 top-0 z-10 h-14 bg-gradient-to-b from-black/50 to-transparent"
+          />
+        )}
+
+        {hasMultiple && (
+          <div className="absolute inset-x-0 top-0 z-20 flex gap-1 p-3">
+            {images.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                aria-label={`Ver foto ${i + 1} de ${images.length}`}
+                onClick={() => emblaApi?.scrollTo(i)}
+                className="group/seg h-4 flex-1"
+              >
+                <span
+                  className={cn(
+                    "block h-1 w-full rounded-full transition-colors duration-300",
+                    i === selectedIndex
+                      ? "bg-white"
+                      : "bg-white/35 group-hover/seg:bg-white/60"
+                  )}
+                />
+              </button>
+            ))}
+          </div>
+        )}
+
+        {(promotion || showFipe) && (
+          <div
+            className={cn(
+              "absolute left-3 z-30 flex flex-col items-start gap-1.5",
+              hasMultiple ? "top-9" : "top-3"
+            )}
+          >
+            {promotion && <PromoBadge promotion={promotion} />}
+            {showFipe && (
+              <span className="rounded-full bg-emerald-500 px-2.5 py-1 text-xs font-semibold text-white shadow-md">
+                🔥 {formatFipePercent(vehicle.fipeDiscountPercentage as number)}% Abaixo da FIPE
+              </span>
+            )}
+          </div>
+        )}
+
+        {hasMultiple && (
+          <div className="pointer-events-none absolute inset-y-0 left-0 right-0 z-20 hidden items-center justify-between px-2 md:flex">
+            <Button
+              variant="glass"
+              size="icon"
+              aria-label="Foto anterior"
+              onClick={() => emblaApi?.scrollPrev()}
+              className="pointer-events-auto size-9 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+            >
+              <ChevronLeft />
+            </Button>
+            <Button
+              variant="glass"
+              size="icon"
+              aria-label="Próxima foto"
+              onClick={() => emblaApi?.scrollNext()}
+              className="pointer-events-auto size-9 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+            >
+              <ChevronRight />
+            </Button>
+          </div>
+        )}
+
+        {hasMultiple && (
+          <span className="absolute bottom-2.5 right-2.5 z-20 rounded-full bg-black/55 px-2 py-0.5 text-[0.7rem] font-medium tabular-nums text-white backdrop-blur-md">
+            {selectedIndex + 1}/{images.length}
+          </span>
+        )}
       </div>
 
-      {/* Gradiente garante leitura do texto sobre qualquer foto */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent opacity-95"
-      />
-
-      {(promotion || showFipe) && (
-        <div
-          className={cn(
-            "absolute left-3 z-30 flex flex-col items-start gap-1.5",
-            hasMultiple ? "top-9" : "top-3"
-          )}
-        >
-          {promotion && <PromoBadge promotion={promotion} />}
-          {showFipe && (
-            <span className="rounded-full bg-emerald-500 px-2.5 py-1 text-xs font-semibold text-white shadow-md">
-              🔥 {formatFipePercent(vehicle.fipeDiscountPercentage as number)}% Abaixo da FIPE
-            </span>
-          )}
+      <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
+        <div>
+          <p className="font-display text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-accent">
+            {vehicle.brand}
+          </p>
+          <h3 className="mt-1 font-sans text-lg font-bold leading-snug tracking-tight text-ink sm:text-xl">
+            <Link href={`/motos/${vehicle.slug}`} className="hover:underline">
+              {vehicle.model}
+            </Link>
+          </h3>
         </div>
-      )}
 
-      {hasMultiple && (
-        <div className="absolute inset-x-0 top-0 z-20 flex gap-1 p-3">
-          {images.map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              aria-label={`Ver foto ${i + 1} de ${images.length}`}
-              onClick={() => emblaApi?.scrollTo(i)}
-              className="group/seg h-4 flex-1"
-            >
-              <span
-                className={cn(
-                  "block h-1 w-full rounded-full transition-colors duration-300",
-                  i === selectedIndex
-                    ? "bg-white"
-                    : "bg-white/30 group-hover/seg:bg-white/60"
-                )}
-              />
-            </button>
-          ))}
-        </div>
-      )}
-
-      {hasMultiple && (
-        <div className="pointer-events-none absolute inset-y-0 left-0 right-0 z-20 hidden items-center justify-between px-2 md:flex">
-          <Button
-            variant="glass"
-            size="icon"
-            aria-label="Foto anterior"
-            onClick={() => emblaApi?.scrollPrev()}
-            className="pointer-events-auto size-9 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-          >
-            <ChevronLeft />
-          </Button>
-          <Button
-            variant="glass"
-            size="icon"
-            aria-label="Próxima foto"
-            onClick={() => emblaApi?.scrollNext()}
-            className="pointer-events-auto size-9 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-          >
-            <ChevronRight />
-          </Button>
-        </div>
-      )}
-
-      <div className="absolute inset-x-0 bottom-0 z-20 space-y-3 p-4 sm:p-5">
-        <p className="font-display text-xs font-semibold uppercase tracking-[0.12em] text-accent">
-          {vehicle.brand}
-        </p>
-
-        <h3 className="font-sans text-xl font-bold leading-tight tracking-tight text-white sm:text-2xl">
-          <Link href={`/motos/${vehicle.slug}`} className="hover:underline">
-            {vehicle.model}
-          </Link>
-        </h3>
-
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-white/70">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-ink-muted">
           <span className="tabular-nums">{vehicle.year}</span>
-          <span aria-hidden className="size-1 rounded-full bg-white/30" />
+          <span aria-hidden className="size-1 rounded-full bg-ink-subtle/50" />
           <span className="tabular-nums">{formatKm(vehicle.kilometersDriven)}</span>
-          <span aria-hidden className="size-1 rounded-full bg-white/30" />
+          <span aria-hidden className="size-1 rounded-full bg-ink-subtle/50" />
           <span className="inline-flex items-center gap-1.5">
             {color.swatch && (
               <span
                 aria-hidden
-                className="size-3 rounded-full border border-white/30"
+                className="size-3 rounded-full border border-line"
                 style={{ backgroundColor: color.swatch }}
               />
             )}
@@ -202,7 +233,7 @@ export function VehicleCard({ vehicle, priority = false }: VehicleCardProps) {
         {vehicle.suggestedPrice != null && promotion ? (
           <PromoPrice price={vehicle.suggestedPrice} promotion={promotion} tone="card" />
         ) : vehicle.suggestedPrice != null ? (
-          <p className="font-sans text-xl font-bold tabular-nums text-white sm:text-2xl">
+          <p className="font-sans text-2xl font-extrabold tabular-nums text-ink">
             {formatBRL(vehicle.suggestedPrice)}
           </p>
         ) : null}
@@ -210,9 +241,7 @@ export function VehicleCard({ vehicle, priority = false }: VehicleCardProps) {
         {vehicle.tags && vehicle.tags.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {vehicle.tags.slice(0, 3).map((tag) => (
-              <Badge key={tag} variant="glass">
-                {tag}
-              </Badge>
+              <Badge key={tag}>{tag}</Badge>
             ))}
           </div>
         )}
@@ -220,7 +249,7 @@ export function VehicleCard({ vehicle, priority = false }: VehicleCardProps) {
         <Button
           asChild
           variant="whatsapp"
-          className="mt-1 w-full min-h-11 text-sm sm:text-base"
+          className="mt-auto w-full min-h-11 text-sm sm:text-base"
         >
           <a
             href={waLink}

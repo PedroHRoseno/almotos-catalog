@@ -1,19 +1,20 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { CATALOG_PATH } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { shellClass } from "@/components/site-header";
+import { LandingSearch } from "@/components/landing/landing-search";
+import type { PublicVehicle } from "@/lib/types";
 
-export function HeroSection() {
+export function HeroSection({ vehicles }: { vehicles: PublicVehicle[] }) {
   return (
-    <section className="relative overflow-hidden">
-      <div
-        aria-hidden
-        className="ambient-glow pointer-events-none absolute inset-x-0 -top-16 h-64"
-      />
+    // Sem overflow-hidden na seção: a lista de sugestões da busca precisa vazar por cima do resto.
+    <section className="relative z-20">
+      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="ambient-glow absolute inset-x-0 -top-16 h-64" />
+      </div>
 
       <div className={cn(shellClass, "relative flex justify-end pt-4 sm:pt-5")}>
         <ThemeToggle />
@@ -37,32 +38,9 @@ export function HeroSection() {
           <Link href={CATALOG_PATH}>Ver Estoque Completo</Link>
         </Button>
 
-        <form
-          action={CATALOG_PATH}
-          method="get"
-          className="mt-5 flex w-full max-w-sm flex-col gap-2 sm:flex-row"
-        >
-          <label htmlFor="landing-search" className="sr-only">
-            Buscar modelo
-          </label>
-          <input
-            id="landing-search"
-            type="search"
-            name="q"
-            placeholder="Ex.: Bros 160"
-            autoComplete="off"
-            enterKeyHint="search"
-            className={cn(
-              "h-12 w-full min-w-0 flex-1 rounded-full border border-line bg-surface px-4 text-base text-ink",
-              "placeholder:text-ink-subtle",
-              "focus-visible:outline-none"
-            )}
-          />
-          <Button type="submit" size="lg" className="min-h-12 w-full sm:w-auto">
-            <Search />
-            Buscar
-          </Button>
-        </form>
+        <div className="mt-5 w-full max-w-md">
+          <LandingSearch vehicles={vehicles} />
+        </div>
       </div>
     </section>
   );

@@ -11,13 +11,13 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  let recentVehicles: Awaited<ReturnType<typeof getCatalogVehicles>> = [];
+  let vehicles: Awaited<ReturnType<typeof getCatalogVehicles>> = [];
   try {
-    const vehicles = await getCatalogVehicles();
-    recentVehicles = vehicles.slice(0, 3);
+    vehicles = await getCatalogVehicles();
   } catch {
-    recentVehicles = [];
+    vehicles = [];
   }
 
-  return <LandingPage recentVehicles={recentVehicles} />;
+  // O estoque inteiro alimenta as sugestões da busca; a vitrine mostra as 3 primeiras.
+  return <LandingPage vehicles={vehicles} recentVehicles={vehicles.slice(0, 3)} />;
 }

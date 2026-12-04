@@ -30,7 +30,7 @@ export function PromoBadge({ promotion, className }: PromoBadgeProps) {
 type PromoPriceProps = {
   price: number;
   promotion: PublicPromotion;
-  /** "card": texto branco sobre a foto. "page": cores do tema da página. */
+  /** "card": tamanho compacto do card do estoque. "page": destaque da página da moto. */
   tone?: "card" | "page";
   className?: string;
 };
@@ -42,7 +42,7 @@ type PromoPriceProps = {
 export function PromoPrice({ price, promotion, tone = "card", className }: PromoPriceProps) {
   const black = isBlackNovember(promotion.theme);
   const previous = promotion.previousPrice;
-  const muted = tone === "card" ? "text-white/65" : "text-ink-subtle";
+  const muted = "text-ink-subtle";
   return (
     <div className={cn("space-y-0.5", className)}>
       {previous != null && previous > price ? (
@@ -60,7 +60,7 @@ export function PromoPrice({ price, promotion, tone = "card", className }: Promo
         className={cn(
           "font-sans font-extrabold tabular-nums leading-none",
           tone === "card" ? "text-2xl sm:text-[1.7rem]" : "text-4xl",
-          black ? "bn-gold-text" : tone === "card" ? "text-white" : "text-ink"
+          black ? "bn-gold-text" : "text-ink"
         )}
       >
         {formatBRL(price)}

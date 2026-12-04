@@ -5,10 +5,16 @@ import { RecentArrivals } from "@/components/landing/recent-arrivals";
 import { TrustSection } from "@/components/landing/trust-section";
 import type { PublicVehicle } from "@/lib/types";
 
-export function LandingPage({ recentVehicles }: { recentVehicles: PublicVehicle[] }) {
+export function LandingPage({
+  vehicles,
+  recentVehicles,
+}: {
+  vehicles: PublicVehicle[];
+  recentVehicles: PublicVehicle[];
+}) {
   return (
     <div className="flex min-h-screen flex-col bg-canvas">
-      <HeroSection />
+      <HeroSection vehicles={vehicles} />
       <main className="flex-1">
         <QuickLinks />
         <RecentArrivals vehicles={recentVehicles} />

@@ -4,42 +4,56 @@ import { cn } from "@/lib/utils";
 
 export const ALL_BRANDS = "ALL";
 
-type BrandFilterProps = {
-  brands: string[];
-  value: string;
-  onChange: (brand: string) => void;
+export type FilterOption = { key: string; label: string; count?: number };
+
+type ChipGroupProps = {
+  label: string;
+  options: FilterOption[];
+  /** Chave ativa; `null` = nenhuma (grupo de filtros opcionais). */
+  value: string | null;
+  onChange: (key: string) => void;
+  className?: string;
 };
 
-export function BrandFilter({ brands, value, onChange }: BrandFilterProps) {
-  const options = [ALL_BRANDS, ...brands];
-
+export function FilterChip({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
   return (
-    <div
-      role="group"
-      aria-label="Filtrar por marca"
-      className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0"
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={cn(
+        "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium",
+        "transition-[background-color,border-color,color,transform] duration-200 ease-out-expo",
+        "active:scale-[0.97]",
+        active
+          ? "border-accent/40 bg-accent/15 text-accent"
+          : "border-line bg-surface/60 text-ink-muted hover:border-ink-subtle hover:text-ink"
+      )}
     >
-      {options.map((brand) => {
-        const active = brand === value;
-        return (
-          <button
-            key={brand}
-            type="button"
-            aria-pressed={active}
-            onClick={() => onChange(brand)}
-            className={cn(
-              "shrink-0 rounded-full border px-4 py-2 text-sm font-medium",
-              "transition-[background-color,border-color,color,transform] duration-200 ease-out-expo",
-              "active:scale-[0.97]",
-              active
-                ? "border-accent/40 bg-accent/15 text-accent"
-                : "border-line bg-surface/60 text-ink-muted hover:border-ink-subtle hover:text-ink"
-            )}
-          >
-            {brand === ALL_BRANDS ? "Todas" : brand}
-          </button>
-        );
-      })}
+      {children}
+    </button>
+  );
+}
+
+export function ChipGroup({ label, options, value, onChange, className }: ChipGroupProps) {
+  return (
+    <div role="group" aria-label={label} className={cn("flex gap-2", className)}>
+      {options.map((opt) => (
+        <FilterChip key={opt.key} active={opt.key === value} onClick={() => onChange(opt.key)}>
+          {opt.label}
+          {opt.count != null && (
+            <span className="tabular-nums text-xs opacity-60">{opt.count}</span>
+          )}
+        </FilterChip>
+      ))}
     </div>
   );
 }

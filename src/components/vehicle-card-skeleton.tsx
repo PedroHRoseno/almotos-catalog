@@ -4,9 +4,9 @@ import { cn } from "@/lib/utils";
 
 export function VehicleCardSkeleton({ className }: { className?: string }) {
   return (
-    <Card className={cn("relative aspect-[4/5] bg-canvas-soft", className)}>
-      <Skeleton className="absolute inset-0 rounded-none" />
-      <div className="absolute inset-x-0 bottom-0 space-y-3 p-4 sm:p-5">
+    <Card className={cn("flex flex-col bg-surface", className)}>
+      <Skeleton className="aspect-[4/3] w-full rounded-none" />
+      <div className="space-y-3 p-4 sm:p-5">
         <Skeleton className="h-3 w-16 rounded-full" />
         <Skeleton className="h-6 w-2/3 rounded-full" />
         <Skeleton className="h-4 w-1/2 rounded-full" />
