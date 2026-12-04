@@ -1,9 +1,14 @@
 import type { PublicCampaign, PublicPromotion } from "@/lib/types";
 
 export const BLACK_NOVEMBER = "BLACK_NOVEMBER";
+export const NATAL = "NATAL";
 
 export function isBlackNovember(theme: string | null | undefined) {
   return theme === BLACK_NOVEMBER;
+}
+
+export function isNatal(theme: string | null | undefined) {
+  return theme === NATAL;
 }
 
 /** "2026-11-30" → "30/11". */
@@ -17,7 +22,12 @@ export function promotionDeadline(promotion: Pick<PublicPromotion, "endsOn">) {
 }
 
 export function campaignHeadline(campaign: PublicCampaign) {
-  return isBlackNovember(campaign.theme)
-    ? `Black November · ${campaign.label} AL Motos`
-    : `${campaign.label} AL Motos`;
+  if (isBlackNovember(campaign.theme)) return `Black November · ${campaign.label} AL Motos`;
+  if (isNatal(campaign.theme)) {
+    // "Natal" no próprio rótulo dispensa o prefixo ("Feliz Natal · Natal AL Motos").
+    return /natal/i.test(campaign.label)
+      ? `Feliz Natal · AL Motos`
+      : `Feliz Natal · ${campaign.label} AL Motos`;
+  }
+  return `${campaign.label} AL Motos`;
 }

@@ -12,7 +12,7 @@ import { buildWhatsAppLink } from "@/lib/api";
 import { describeColor, formatBRL, formatFipePercent, formatKm, vehicleImages } from "@/lib/vehicle";
 import { Badge } from "@/components/ui/badge";
 import { PromoBadge, PromoPrice } from "@/components/promo-price";
-import { isBlackNovember } from "@/lib/campaign";
+import { isBlackNovember, isNatal } from "@/lib/campaign";
 import { cn } from "@/lib/utils";
 
 type VehicleCardProps = {
@@ -27,6 +27,7 @@ export function VehicleCard({ vehicle, priority = false }: VehicleCardProps) {
   const color = describeColor(vehicle.color);
   const promotion = vehicle.promotion ?? null;
   const blackPromo = promotion != null && isBlackNovember(promotion.theme);
+  const natalPromo = promotion != null && isNatal(promotion.theme);
   const showFipe = vehicle.isBelowFipe && vehicle.fipeDiscountPercentage != null;
 
   const waLink = useMemo(
@@ -80,7 +81,8 @@ export function VehicleCard({ vehicle, priority = false }: VehicleCardProps) {
         "transition-[transform,border-color,box-shadow] duration-500 ease-out-expo",
         "hover:-translate-y-1 hover:border-line hover:shadow-[0_30px_60px_-30px_rgba(0,0,0,0.9)]",
         blackPromo && "bn-promo-ring",
-        promotion && !blackPromo && "ring-2 ring-accent"
+        natalPromo && "natal-promo-ring",
+        promotion && !blackPromo && !natalPromo && "ring-2 ring-accent"
       )}
     >
       {/* Foto: nada fica por cima da moto além dos selos no canto. */}

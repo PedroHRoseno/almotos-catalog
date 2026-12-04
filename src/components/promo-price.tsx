@@ -1,6 +1,7 @@
 import type { PublicPromotion } from "@/lib/types";
 import { formatBRL } from "@/lib/vehicle";
-import { isBlackNovember, promotionDeadline } from "@/lib/campaign";
+import { isBlackNovember, isNatal, promotionDeadline } from "@/lib/campaign";
+import { Snowflake } from "@/components/snowflake";
 import { cn } from "@/lib/utils";
 
 type PromoBadgeProps = {
@@ -11,17 +12,21 @@ type PromoBadgeProps = {
 /** Selo da campanha ("SALDÃO") sobre a foto ou ao lado do título. */
 export function PromoBadge({ promotion, className }: PromoBadgeProps) {
   const black = isBlackNovember(promotion.theme);
+  const natal = isNatal(promotion.theme);
   return (
     <span
       className={cn(
         "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-extrabold uppercase tracking-[0.08em] shadow-md",
         black
           ? "border border-[var(--bn-gold)]/70 bg-[#09090b] text-[var(--bn-gold)]"
-          : "bg-accent text-accent-ink",
+          : natal
+            ? "natal-snow border border-white/80 text-white"
+            : "bg-accent text-accent-ink",
         className
       )}
     >
       {black && <span aria-hidden className="size-1.5 rounded-full bg-[var(--bn-gold)]" />}
+      {natal && <Snowflake className="size-3.5" />}
       {promotion.label}
     </span>
   );
