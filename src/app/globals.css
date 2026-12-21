@@ -168,6 +168,15 @@ html[data-campaign-theme="NATAL"] .ambient-glow {
   background-position: 0 0, 13px 17px, 0 0;
 }
 
+/* IPVA pago (extensão de janeiro, sem Natal): base escura + verde "documento pago" só no selo. */
+html[data-campaign-theme="IPVA_PAGO"] .ambient-glow {
+  background-image: radial-gradient(
+    60% 55% at 50% 0%,
+    color-mix(in oklab, #34d399 14%, transparent) 0%,
+    transparent 70%
+  );
+}
+
 @utility natal-promo-ring {
   box-shadow:
     0 0 0 2px var(--color-accent),

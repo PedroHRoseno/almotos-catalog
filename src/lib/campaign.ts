@@ -2,6 +2,7 @@ import type { PublicCampaign, PublicPromotion } from "@/lib/types";
 
 export const BLACK_NOVEMBER = "BLACK_NOVEMBER";
 export const NATAL = "NATAL";
+export const IPVA_PAGO = "IPVA_PAGO";
 
 export function isBlackNovember(theme: string | null | undefined) {
   return theme === BLACK_NOVEMBER;
@@ -9,6 +10,21 @@ export function isBlackNovember(theme: string | null | undefined) {
 
 export function isNatal(theme: string | null | undefined) {
   return theme === NATAL;
+}
+
+export function isIpvaPago(theme: string | null | undefined) {
+  return theme === IPVA_PAGO;
+}
+
+/** Campanha "a AL Motos paga seu IPVA": o preço já tem o IPVA; a loja paga o imposto. */
+export function isIpvaCampaign(item: Pick<PublicPromotion, "kind"> | null | undefined) {
+  return item?.kind === "IPVA_INCLUDED";
+}
+
+/** Texto do selo do IPVA. Nunca "grátis": é um compromisso da loja. */
+export function ipvaBadgeText(item: Pick<PublicPromotion, "ipvaYear">, short = false) {
+  const year = item.ipvaYear ?? "";
+  return short ? `IPVA ${year} por nossa conta` : `A AL Motos paga seu IPVA ${year}`;
 }
 
 /** "2026-11-30" → "30/11". */
@@ -22,6 +38,10 @@ export function promotionDeadline(promotion: Pick<PublicPromotion, "endsOn">) {
 }
 
 export function campaignHeadline(campaign: PublicCampaign) {
+  if (isIpvaCampaign(campaign)) {
+    const promise = ipvaBadgeText(campaign);
+    return isNatal(campaign.theme) ? `Presente de Natal · ${promise}` : promise;
+  }
   if (isBlackNovember(campaign.theme)) return `Black November · ${campaign.label} AL Motos`;
   if (isNatal(campaign.theme)) {
     // "Natal" no próprio rótulo dispensa o prefixo ("Feliz Natal · Natal AL Motos").

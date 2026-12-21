@@ -36,8 +36,9 @@ export function VehicleCard({ vehicle, priority = false }: VehicleCardProps) {
         model: vehicle.model,
         suggestedPrice: vehicle.suggestedPrice,
         promotionLabel: promotion?.label,
+        ipvaYear: promotion?.kind === "IPVA_INCLUDED" ? promotion.ipvaYear : null,
       }),
-    [vehicle.model, vehicle.suggestedPrice, promotion?.label]
+    [vehicle.model, vehicle.suggestedPrice, promotion?.label, promotion?.kind, promotion?.ipvaYear]
   );
   const hasPrice = vehicle.suggestedPrice != null;
   const ctaLabel = hasPrice ? "Tenho interesse" : "Consultar preço";

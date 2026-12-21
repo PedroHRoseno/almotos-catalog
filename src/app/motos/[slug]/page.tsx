@@ -59,6 +59,7 @@ export default async function MotoPage({ params }: PageProps) {
     model: `${vehicle.brand} ${vehicle.model}`,
     suggestedPrice: vehicle.suggestedPrice,
     promotionLabel: promotion?.label,
+    ipvaYear: promotion?.kind === "IPVA_INCLUDED" ? promotion.ipvaYear : null,
   });
   const hasPrice = vehicle.suggestedPrice != null;
 
@@ -127,10 +128,18 @@ export default async function MotoPage({ params }: PageProps) {
             {vehicle.suggestedPrice != null && promotion ? (
               <div className="space-y-2">
                 <PromoPrice price={vehicle.suggestedPrice} promotion={promotion} tone="page" />
-                <p className="text-xs text-ink-subtle">
-                  Oferta do {promotion.campaignName} válida até {formatDayMonth(promotion.endsOn)} ou
-                  enquanto a moto estiver disponível. Financiamento sujeito a análise de crédito.
-                </p>
+                {promotion.kind === "IPVA_INCLUDED" ? (
+                  <p className="text-xs text-ink-subtle">
+                    {promotion.legalNote ||
+                      `A AL Motos paga o IPVA ${promotion.ipvaYear} desta moto nas compras até ${formatDayMonth(promotion.endsOn)}.`}{" "}
+                    O compromisso vem escrito no recibo e no contrato. Financiamento sujeito a análise de crédito.
+                  </p>
+                ) : (
+                  <p className="text-xs text-ink-subtle">
+                    Oferta do {promotion.campaignName} válida até {formatDayMonth(promotion.endsOn)} ou
+                    enquanto a moto estiver disponível. Financiamento sujeito a análise de crédito.
+                  </p>
+                )}
               </div>
             ) : vehicle.suggestedPrice != null ? (
               <p className="font-sans text-3xl font-bold tabular-nums text-ink">

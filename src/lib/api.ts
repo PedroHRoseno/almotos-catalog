@@ -47,6 +47,8 @@ export function buildWhatsAppLink(params: {
   suggestedPrice?: number | null;
   /** Ex.: "Saldão" — a mensagem cita a campanha junto do preço promocional. */
   promotionLabel?: string | null;
+  /** Campanha de IPVA: a mensagem cita o IPVA pago pela loja em vez do rótulo. */
+  ipvaYear?: number | null;
   text?: string;
 } = {}) {
   // Evitar "vendedor"/"atendente"/"financiamento": o bot do Chatwoot faz handoff
@@ -54,7 +56,9 @@ export function buildWhatsAppLink(params: {
   let text =
     params.text ??
     "Olá! Vi o catálogo da Al Motos e gostaria de ver as motos disponíveis.";
-  if (!params.text && params.model && params.suggestedPrice != null && params.promotionLabel) {
+  if (!params.text && params.model && params.suggestedPrice != null && params.ipvaYear) {
+    text = `Olá! Vi a ${params.model} por ${formatBRL(params.suggestedPrice)} com o IPVA ${params.ipvaYear} pago pela Al Motos e gostaria de saber se ainda está disponível.`;
+  } else if (!params.text && params.model && params.suggestedPrice != null && params.promotionLabel) {
     text = `Olá! Vi a ${params.model} no ${params.promotionLabel} da Al Motos por ${formatBRL(params.suggestedPrice)} e gostaria de saber se ainda está disponível.`;
   } else if (!params.text && params.model && params.suggestedPrice != null) {
     text = `Olá! Vi a ${params.model} no catálogo da Al Motos por ${formatBRL(params.suggestedPrice)} e gostaria de saber se ainda está disponível.`;

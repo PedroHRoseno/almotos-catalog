@@ -20,7 +20,11 @@ export function RecentArrivals({ vehicles }: { vehicles: PublicVehicle[] }) {
             id="recent-heading"
             className="mt-1 font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl"
           >
-            {promo ? `Ofertas do ${promo.label}` : "Chegaram Recentemente"}
+            {promo?.kind === "IPVA_INCLUDED"
+              ? `IPVA ${promo.ipvaYear ?? ""} por nossa conta`
+              : promo
+                ? `Ofertas do ${promo.label}`
+                : "Chegaram Recentemente"}
           </h2>
         </div>
         {vehicles.length > 0 && (

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CATALOG_PATH } from "@/lib/routes";
-import { campaignHeadline, formatDayMonth, isBlackNovember, isNatal } from "@/lib/campaign";
+import { campaignHeadline, formatDayMonth, isBlackNovember, isIpvaCampaign, isNatal } from "@/lib/campaign";
 import { Snowflake } from "@/components/snowflake";
 import type { PublicCampaign } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -33,9 +33,11 @@ export function CampaignBanner({ campaign }: { campaign: PublicCampaign }) {
           {campaignHeadline(campaign)}
         </span>
         <span className={cn("text-xs font-medium sm:text-sm", natal ? "text-white/90" : "text-white/80")}>
-          {count > 0
-            ? `${count} ${count === 1 ? "moto" : "motos"} com preço especial · até ${formatDayMonth(campaign.endsOn)}`
-            : `Até ${formatDayMonth(campaign.endsOn)}`}
+          {isIpvaCampaign(campaign)
+            ? `Comprou até ${formatDayMonth(campaign.endsOn)}, o IPVA ${campaign.ipvaYear ?? ""} é com a gente`
+            : count > 0
+              ? `${count} ${count === 1 ? "moto" : "motos"} com preço especial · até ${formatDayMonth(campaign.endsOn)}`
+              : `Até ${formatDayMonth(campaign.endsOn)}`}
         </span>
       </div>
       {black && <span aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] bg-accent" />}
