@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CATALOG_PATH } from "@/lib/routes";
-import { campaignHeadline, formatDayMonth, isBlackNovember, isIpvaCampaign, isNatal } from "@/lib/campaign";
+import { campaignHeadline, formatDayMonth, ipvaDebts, isBlackNovember, isIpvaCampaign, isNatal } from "@/lib/campaign";
 import { Snowflake } from "@/components/snowflake";
 import type { PublicCampaign } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -34,7 +34,9 @@ export function CampaignBanner({ campaign }: { campaign: PublicCampaign }) {
         </span>
         <span className={cn("text-xs font-medium sm:text-sm", natal ? "text-white/90" : "text-white/80")}>
           {isIpvaCampaign(campaign)
-            ? `Comprou até ${formatDayMonth(campaign.endsOn)}, o IPVA ${campaign.ipvaYear ?? ""} é com a gente`
+            ? campaign.includesLicensing
+              ? `A AL Motos paga para quem comprar até ${formatDayMonth(campaign.endsOn)}`
+              : `Comprou até ${formatDayMonth(campaign.endsOn)}, o ${ipvaDebts(campaign)} é com a gente`
             : count > 0
               ? `${count} ${count === 1 ? "moto" : "motos"} com preço especial · até ${formatDayMonth(campaign.endsOn)}`
               : `Até ${formatDayMonth(campaign.endsOn)}`}

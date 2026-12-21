@@ -1,3 +1,4 @@
+import { ipvaDebts } from "@/lib/campaign";
 import Link from "next/link";
 import { VehicleCard } from "@/components/vehicle-card";
 import { Button } from "@/components/ui/button";
@@ -21,7 +22,7 @@ export function RecentArrivals({ vehicles }: { vehicles: PublicVehicle[] }) {
             className="mt-1 font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl"
           >
             {promo?.kind === "IPVA_INCLUDED"
-              ? `IPVA ${promo.ipvaYear ?? ""} por nossa conta`
+              ? `${ipvaDebts(promo)} por nossa conta`
               : promo
                 ? `Ofertas do ${promo.label}`
                 : "Chegaram Recentemente"}

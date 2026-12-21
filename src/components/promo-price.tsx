@@ -4,6 +4,7 @@ import { Gift } from "lucide-react";
 import {
   formatDayMonth,
   ipvaBadgeText,
+  ipvaDebts,
   isBlackNovember,
   isIpvaCampaign,
   isIpvaPago,
@@ -38,7 +39,7 @@ export function PromoBadge({ promotion, className }: PromoBadgeProps) {
       >
         <Gift aria-hidden className="size-4 shrink-0" />
         <span className="sm:hidden">{ipvaBadgeText(promotion, true)}</span>
-        <span className="hidden sm:inline">{ipvaBadgeText(promotion)}</span>
+        <span className="hidden sm:inline">{ipvaBadgeText(promotion, !!promotion.includesLicensing)}</span>
       </span>
     );
   }
@@ -89,10 +90,12 @@ export function PromoPrice({ price, promotion, tone = "card", className }: Promo
           {formatBRL(price)}
         </p>
         <p className="text-[0.75rem] font-bold uppercase tracking-[0.06em] text-accent">
-          IPVA {promotion.ipvaYear} pago pela AL Motos
+          {promotion.includesLicensing
+            ? `IPVA + licenciamento ${promotion.ipvaYear ?? ""} pagos`
+            : `${ipvaDebts(promotion)} pago pela AL Motos`}
         </p>
         <p className={cn("text-[0.7rem] font-semibold uppercase tracking-[0.08em]", muted)}>
-          Compras até {formatDayMonth(promotion.endsOn)}
+          {promotion.includesLicensing ? "Pela AL Motos · compras" : "Compras"} até {formatDayMonth(promotion.endsOn)}
         </p>
       </div>
     );

@@ -25,6 +25,8 @@ export type PublicPromotion = {
   /** IPVA_INCLUDED: "a AL Motos paga seu IPVA {ipvaYear}". O valor do IPVA nunca vem. */
   kind?: "DISCOUNT" | "IPVA_INCLUDED";
   ipvaYear?: number | null;
+  /** A loja também paga o licenciamento desse ano. */
+  includesLicensing?: boolean;
   legalNote?: string | null;
   campaignName: string;
   /** Último dia da campanha (AAAA-MM-DD, horário da loja). */
@@ -40,6 +42,8 @@ export type PublicCampaign = {
   theme: string;
   kind?: "DISCOUNT" | "IPVA_INCLUDED";
   ipvaYear?: number | null;
+  /** A loja também paga o licenciamento desse ano. */
+  includesLicensing?: boolean;
   legalNote?: string | null;
   startsOn: string;
   endsOn: string;

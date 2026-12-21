@@ -12,7 +12,7 @@ import { buildWhatsAppLink } from "@/lib/api";
 import { describeColor, formatBRL, formatFipePercent, formatKm, vehicleImages } from "@/lib/vehicle";
 import { Badge } from "@/components/ui/badge";
 import { PromoBadge, PromoPrice } from "@/components/promo-price";
-import { isBlackNovember, isNatal } from "@/lib/campaign";
+import { ipvaDebts, isBlackNovember, isIpvaCampaign, isNatal } from "@/lib/campaign";
 import { cn } from "@/lib/utils";
 
 type VehicleCardProps = {
@@ -30,15 +30,17 @@ export function VehicleCard({ vehicle, priority = false }: VehicleCardProps) {
   const natalPromo = promotion != null && isNatal(promotion.theme);
   const showFipe = vehicle.isBelowFipe && vehicle.fipeDiscountPercentage != null;
 
+  const ipvaPaid = promotion && isIpvaCampaign(promotion) ? ipvaDebts(promotion) : null;
+
   const waLink = useMemo(
     () =>
       buildWhatsAppLink({
         model: vehicle.model,
         suggestedPrice: vehicle.suggestedPrice,
         promotionLabel: promotion?.label,
-        ipvaYear: promotion?.kind === "IPVA_INCLUDED" ? promotion.ipvaYear : null,
+        ipvaPaid,
       }),
-    [vehicle.model, vehicle.suggestedPrice, promotion?.label, promotion?.kind, promotion?.ipvaYear]
+    [vehicle.model, vehicle.suggestedPrice, promotion?.label, ipvaPaid]
   );
   const hasPrice = vehicle.suggestedPrice != null;
   const ctaLabel = hasPrice ? "Tenho interesse" : "Consultar preço";

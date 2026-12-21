@@ -8,7 +8,7 @@ import { VehicleGallery } from "@/components/vehicle-gallery";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PromoBadge, PromoPrice } from "@/components/promo-price";
-import { formatDayMonth } from "@/lib/campaign";
+import { formatDayMonth, ipvaDebts, isIpvaCampaign } from "@/lib/campaign";
 import { getCatalogVehicle, getCatalogVehicles } from "@/lib/catalog";
 import { buildWhatsAppLink } from "@/lib/api";
 import { describeColor, formatBRL, formatFipePercent, formatKm, vehicleImages, vehicleTitle } from "@/lib/vehicle";
@@ -59,7 +59,7 @@ export default async function MotoPage({ params }: PageProps) {
     model: `${vehicle.brand} ${vehicle.model}`,
     suggestedPrice: vehicle.suggestedPrice,
     promotionLabel: promotion?.label,
-    ipvaYear: promotion?.kind === "IPVA_INCLUDED" ? promotion.ipvaYear : null,
+    ipvaPaid: promotion && isIpvaCampaign(promotion) ? ipvaDebts(promotion) : null,
   });
   const hasPrice = vehicle.suggestedPrice != null;
 
@@ -131,7 +131,7 @@ export default async function MotoPage({ params }: PageProps) {
                 {promotion.kind === "IPVA_INCLUDED" ? (
                   <p className="text-xs text-ink-subtle">
                     {promotion.legalNote ||
-                      `A AL Motos paga o IPVA ${promotion.ipvaYear} desta moto nas compras até ${formatDayMonth(promotion.endsOn)}.`}{" "}
+                      `A AL Motos paga ${ipvaDebts(promotion)} desta moto nas compras até ${formatDayMonth(promotion.endsOn)}.`}{" "}
                     O compromisso vem escrito no recibo e no contrato. Financiamento sujeito a análise de crédito.
                   </p>
                 ) : (

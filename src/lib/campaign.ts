@@ -22,9 +22,17 @@ export function isIpvaCampaign(item: Pick<PublicPromotion, "kind"> | null | unde
 }
 
 /** Texto do selo do IPVA. Nunca "grátis": é um compromisso da loja. */
-export function ipvaBadgeText(item: Pick<PublicPromotion, "ipvaYear">, short = false) {
-  const year = item.ipvaYear ?? "";
-  return short ? `IPVA ${year} por nossa conta` : `A AL Motos paga seu IPVA ${year}`;
+export function ipvaBadgeText(item: IpvaItem, short = false) {
+  if (short) return item.includesLicensing ? `${ipvaDebts(item)} pagos` : `${ipvaDebts(item)} por nossa conta`;
+  return `A AL Motos paga seu ${ipvaDebts(item)}`;
+}
+
+type IpvaItem = Pick<PublicPromotion, "ipvaYear" | "includesLicensing">;
+
+/** "IPVA 2027" ou "IPVA e licenciamento 2027", conforme o que a loja prometeu. */
+export function ipvaDebts(item: IpvaItem) {
+  const what = item.includesLicensing ? "IPVA e licenciamento" : "IPVA";
+  return `${what} ${item.ipvaYear ?? ""}`.trim();
 }
 
 /** "2026-11-30" → "30/11". */
@@ -39,7 +47,8 @@ export function promotionDeadline(promotion: Pick<PublicPromotion, "endsOn">) {
 
 export function campaignHeadline(campaign: PublicCampaign) {
   if (isIpvaCampaign(campaign)) {
-    const promise = ipvaBadgeText(campaign);
+    // Com o licenciamento a frase fica longa: usa a versão curta.
+    const promise = ipvaBadgeText(campaign, !!campaign.includesLicensing);
     return isNatal(campaign.theme) ? `Presente de Natal · ${promise}` : promise;
   }
   if (isBlackNovember(campaign.theme)) return `Black November · ${campaign.label} AL Motos`;
